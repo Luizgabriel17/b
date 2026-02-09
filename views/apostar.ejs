@@ -1,0 +1,387 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de Apostas</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      padding: 20px;
+      box-sizing: border-box;
+      color: #333;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+    }
+
+    /* Cabeçalho mais moderno */
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 15px 25px;
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .header h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #1e3c72;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .saldo {
+      background: #27ae60;
+      color: #fff;
+      padding: 8px 15px;
+      border-radius: 50px;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3);
+    }
+
+    .logout {
+      color: #fff;
+      text-decoration: none;
+      background: #e74c3c;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .logout:hover {
+      background: #c0392b;
+      transform: translateY(-2px);
+    }
+
+    h3 {
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 18px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    /* Card de Jogo Estilizado */
+    .jogo {
+      background: #fff;
+      border-radius: 16px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s ease;
+    }
+
+    .jogo:hover {
+      transform: scale(1.01);
+    }
+
+    .jogo-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+    }
+
+    .categoria {
+      font-weight: 800;
+      color: #2a5298;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    .data {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .times {
+      font-size: 22px;
+      text-align: center;
+      margin: 15px 0;
+      font-weight: 900;
+      color: #222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .vs {
+      color: #e74c3c;
+      font-style: italic;
+      font-size: 16px;
+    }
+
+    /* Opções de Aposta em Grid */
+    .opcoes-aposta {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .opcao-label {
+      border: 2px solid #f0f0f0;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .opcao-label:hover {
+      border-color: #2a5298;
+      background: #f9f9fb;
+    }
+
+    /* Esconde o radio original e destaca o selecionado via JS ou CSS */
+    .opcao-label input {
+      margin-bottom: 8px;
+    }
+
+    .odd-val {
+      font-weight: bold;
+      color: #27ae60;
+      font-size: 16px;
+    }
+
+    .apostar-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid #eee;
+      padding-top: 15px;
+    }
+
+    form input[type="number"] {
+      padding: 12px;
+      border-radius: 8px;
+      border: 2px solid #eee;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    form button {
+      padding: 14px;
+      background: #2a5298;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    form button:hover {
+      background: #1e3c72;
+      box-shadow: 0 5px 15px rgba(30, 60, 114, 0.4);
+    }
+
+    .sem-jogos {
+      background: #fff;
+      padding: 40px;
+      border-radius: 15px;
+      text-align: center;
+      color: #777;
+      font-weight: bold;
+    }
+
+    .bet-loading {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.bet-loading.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.bet-box {
+  text-align: center;
+  animation: pop 0.6s ease;
+}
+
+.chip {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 6px solid rgba(148,163,184,0.3);
+  border-top: 6px solid #22c55e;
+  animation: spin 2.5s linear infinite;
+  margin: auto;
+}
+
+.bet-text {
+  margin-top: 20px;
+  font-size: 15px;
+  color: #94a3b8;
+  letter-spacing: 1px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h2>Olá, <%= usuario.nome %>
+      </h2>
+      <div class="user-info">
+        <span class="saldo">Saldo R$ <%= usuario.saldo %></span>
+        <a href="/logout" class="logout">Sair</a>
+      </div>
+    </div>
+
+    <h3>🔥 Jogos em Destaque no Momento</h3>
+
+    <% if (jogos.length===0) { %>
+      <div class="sem-jogos">🏟️ No momento não há jogos abertos para apostas.</div>
+      <% } %>
+
+        <% jogos.forEach(jogo=> { %>
+          <div class="jogo">
+            <div class="jogo-header">
+              <span class="categoria">⚽ <%= jogo.categoria %></span>
+              <span class="data">📅 <%= jogo.data_jogo %></span>
+            </div>
+
+            <div class="times">
+              <span>
+                <%= jogo.time_casa %>
+              </span>
+              <span class="vs">VS</span>
+              <span>
+                <%= jogo.time_fora %>
+              </span>
+            </div>
+
+            <form action="/apostar" method="POST" onsubmit="return loadingAposta(this)">
+
+
+              <input type="hidden" name="id_jogo" value="<%= jogo.id %>">
+
+              <div class="opcoes-aposta">
+                <label class="opcao-label">
+                  <input type="radio" name="palpite" value="TIME_CASA" required>
+                  <span>
+                    <%= jogo.time_casa %>
+                  </span>
+                  <span class="odd-val">
+                    <%= jogo.odd_casa %>
+                  </span>
+                </label>
+
+                <label class="opcao-label">
+                  <input type="radio" name="palpite" value="EMPATE">
+                  <span>Empate</span>
+                  <span class="odd-val">
+                    <%= jogo.odd_empate %>
+                  </span>
+                </label>
+
+                <label class="opcao-label">
+                  <input type="radio" name="palpite" value="TIME_FORA">
+                  <span>
+                    <%= jogo.time_fora %>
+                  </span>
+                  <span class="odd-val">
+                    <%= jogo.odd_fora %>
+                  </span>
+                </label>
+              </div>
+
+              <div class="apostar-area">
+                <input type="number" name="valor" placeholder="Quanto deseja apostar? (R$)" min="1" step="0.01"
+                  required>
+                <button type="submit">Confirmar Aposta</button>
+              </div>
+            </form>
+          </div>
+          <% }) %>
+            <% if (typeof sucesso !=='undefined' ) { %>
+              <div
+                style="background: #27ae60; color: white; padding: 10px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+                ✅ Aposta registrada com sucesso! Boa sorte.
+              </div>
+              <% } %>
+  </div>
+
+  <div class="bet-loading" id="betLoading">
+  <div class="bet-box">
+    <div class="chip"></div>
+    <div class="bet-text">Confirmando sua aposta...</div>
+  </div>
+</div>
+ 
+<script>
+  function loadingAposta(form) {
+    const overlay = document.getElementById('betLoading');
+    overlay.classList.add('active');
+
+    const btn = form.querySelector('button');
+    btn.disabled = true;
+    btn.innerText = 'Processando...';
+    btn.style.opacity = '0.7';
+
+    // mantém a animação visível
+    setTimeout(() => {
+      form.submit();
+    }, 2500);
+
+    return false;
+  }
+</script>
+
+
+</body>
+
+</html>

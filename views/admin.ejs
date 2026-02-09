@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Painel do Administrador</title>
+  <style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', Arial, Helvetica, sans-serif;
+    background: radial-gradient(circle at top, #020617, #020617 40%, #000);
+    color: #e5e7eb;
+    padding: 30px;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: auto;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-add {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #022c22;
+    padding: 12px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(34,197,94,0.35);
+    transition: all 0.25s ease;
+  }
+
+  .btn-add:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(34,197,94,0.55);
+  }
+
+  .card {
+    background: rgba(2,6,23,0.85);
+    backdrop-filter: blur(6px);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+    border: 1px solid rgba(148,163,184,0.1);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+  }
+
+  thead {
+    background: #020617;
+  }
+
+  th {
+    padding: 14px 10px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #94a3b8;
+  }
+
+  tbody tr {
+    transition: background 0.2s ease;
+  }
+
+  tbody tr:hover {
+    background: rgba(30,41,59,0.4);
+  }
+
+  td {
+    padding: 14px 10px;
+    border-bottom: 1px solid #1e293b;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .acoes {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  a, button {
+    border: none;
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    transition: all 0.2s ease;
+  }
+
+  .btn-edit {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    text-decoration: none;
+  }
+
+  .btn-delete {
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+  }
+
+  .btn-finish {
+    background: linear-gradient(135deg, #10b981, #059669);
+  }
+
+  button:hover, a:hover {
+    transform: scale(1.05);
+    filter: brightness(1.1);
+  }
+
+  .status-finalizado {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(100,116,139,0.2);
+    color: #94a3b8;
+  }
+
+  .odds {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .odd {
+    background: rgba(148,163,184,0.12);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 30px;
+    color: #9ca3af;
+    font-style: italic;
+  }
+
+  .fade-delete {
+  animation: deleteRow 0.55s ease forwards;
+}
+.btn-logout {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 700;
+  box-shadow: 0 10px 25px rgba(239,68,68,0.35);
+  transition: all 0.25s ease;
+}
+
+.btn-logout:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 35px rgba(239,68,68,0.55);
+  filter: brightness(1.1);
+}
+/* Overlay de saída */
+.logout-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at top, #020617, #000);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.4s ease forwards;
+}
+
+.logout-box {
+  text-align: center;
+  color: #e5e7eb;
+  animation: slideUp 0.6s ease forwards;
+}
+
+.logout-box h2 {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.logout-box p {
+  font-size: 16px;
+  color: #94a3b8;
+}
+
+/* Animações */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes deleteRow {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  60% {
+    opacity: 0.4;
+    transform: translateX(-20px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-40px);
+    height: 0;
+  }
+}
+
+</style>
+
+</head>
+
+<body>
+  <div class="header">
+  <h1>⚙️ Painel do Administrador</h1>
+
+  <div style="display:flex; gap:12px;">
+    <a href="/admin/jogos/novo" class="btn-add">➕ Novo Jogo</a>
+    <a href="#" class="btn-logout" onclick="logout()">🚪 Sair</a>
+  </div>
+</div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Confronto</th>
+            <th>Data</th>
+            <th>Odds (C/E/F)</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (jogos.length === 0) { %>
+            <tr>
+              <td colspan="5" class="empty">Nenhum jogo cadastrado</td>
+            </tr>
+          <% } %>
+
+          <% jogos.forEach(jogo => { %>
+            <tr id="jogo-<%= jogo.id %>">
+
+              <td><%= jogo.id %></td>
+              <td><strong><%= jogo.time_casa %></strong> vs <strong><%= jogo.time_fora %></strong></td>
+              <td><%= jogo.data_jogo %></td>
+              <td><%= jogo.odd_casa %> | <%= jogo.odd_empate %> | <%= jogo.odd_fora %></td>
+              <td>
+                <div class="acoes">
+                  <% if (jogo.status !== 'FINALIZADO') { %>
+                    <button class="btn-finish" onclick="finalizarJogo('<%= jogo.id %>')">
+                       🏆 Finalizar
+                    </button>
+                  <% } else { %>
+                    <span style="color: #64748b;">Encerrado</span>
+                  <% } %>
+
+                  <a href="/admin/jogos/editar/<%= jogo.id %>" class="btn-edit">✏️ Editar</a>
+                  
+                  <button class="btn-delete" onclick="excluirJogo(<%= jogo.id %>)">🗑️ Excluir</button>
+
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+  function finalizarJogo(id) {
+    Swal.fire({
+      title: 'Qual foi o resultado?',
+      input: 'select',
+      inputOptions: {
+        'TIME_CASA': 'Time da Casa Venceu',
+        'EMPATE': 'Empate',
+        'TIME_FORA': 'Time de Fora Venceu'
+      },
+      inputPlaceholder: 'Selecione...',
+      showCancelButton: true,
+      confirmButtonText: 'Confirmar e Pagar',
+      confirmButtonColor: '#10b981'
+    }).then((result) => {
+      if (result.isConfirmed && result.value) {
+        // Rota unificada: certifique-se que no back-end a rota seja /finalizar/:id
+        fetch(`/admin/finalizar/${id}`, { 
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ resultado_final: result.value })
+        })
+        .then(res => res.text())
+        .then(msg => {
+          Swal.fire('Processado!', msg, 'success').then(() => location.reload());
+        })
+        .catch(err => Swal.fire('Erro', 'Falha na conexão', 'error'));
+      }
+    });
+  }
+
+  function excluirJogo(id) {
+    Swal.fire({
+      title: 'Excluir jogo?',
+      text: 'Essa ação não pode ser desfeita.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sim, excluir',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#ef4444'
+    }).then((result) => {
+      if (!result.isConfirmed) return;
+
+      const linha = document.getElementById('jogo-' + id);
+
+      if (!linha) {
+        window.location.href = `/jogos/deletar/${id}`;
+        return;
+      }
+
+      linha.classList.add('fade-delete');
+
+      setTimeout(() => {
+        window.location.href = `/jogos/deletar/${id}`;
+      }, 550);
+    });
+  }
+  function logout() {
+  Swal.fire({
+    title: 'Deseja sair?',
+    text: 'Você será desconectado do painel administrativo.',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Sair',
+    cancelButtonText: 'Cancelar',
+    confirmButtonColor: '#ef4444'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = '/logout';
+    }
+  });
+}
+function logoutAnimado() {
+  // Cria o overlay
+  const overlay = document.createElement('div');
+  overlay.className = 'logout-overlay';
+
+  overlay.innerHTML = `
+    <div class="logout-box">
+      <h2>👋 Até logo!</h2>
+      <p>Obrigado por usar o painel administrativo</p>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  // Aguarda a animação e redireciona
+  setTimeout(() => {
+    window.location.href = '/logout';
+  }, 1600);
+}
+</script>
+</body>
+</html>
